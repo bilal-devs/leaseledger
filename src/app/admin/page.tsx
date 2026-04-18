@@ -1,6 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Users, Building2, Receipt, ShieldCheck } from 'lucide-react'
+import { Users, Building2, Receipt, ShieldCheck, UserCheck } from 'lucide-react'
+import { ApproveButton } from './components/approve-button'
+import { Badge } from '@/components/ui/badge'
 
 export default async function AdminDashboard() {
   const supabase = await createClient()
@@ -18,7 +20,7 @@ export default async function AdminDashboard() {
   ])
 
   const { data: recentAssets } = await supabase.from('assets').select('*, profiles(full_name)').order('created_at', { ascending: false }).limit(5)
-  const { data: recentOwners } = await supabase.from('profiles').select('*').eq('role', 'OWNER').order('created_at', { ascending: false }).limit(5)
+  const { data: unapprovedUsers } = await supabase.from('profiles').select('*').eq('is_approved', false).order('created_at', { ascending: false }).limit(10)
 
   return (
     <div className="space-y-8">
@@ -69,24 +71,28 @@ export default async function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Business Owners</CardTitle>
+            <CardTitle className="flex items-center gap-2"><UserCheck className="h-5 w-5 text-emerald-500" /> Pending Approvals</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {recentOwners?.map((owner) => (
-                <div key={owner.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+              {unapprovedUsers?.map((u: any) => (
+                <div key={u.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xs">
-                      {owner.full_name?.charAt(0)}
+                    <div className="h-8 w-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-xs uppercase">
+                      {u.full_name?.charAt(0) || u.email.charAt(0)}
                     </div>
                     <div>
-                      <p className="text-sm font-medium">{owner.full_name}</p>
-                      <p className="text-xs text-slate-500">{owner.email}</p>
+                      <p className="text-sm font-medium flex items-center gap-2">
+                        {u.full_name || 'No Name'} 
+                        <Badge variant="outline" className="text-[10px] uppercase">{u.role}</Badge>
+                      </p>
+                      <p className="text-xs text-slate-500">{u.email}</p>
                     </div>
                   </div>
+                  <ApproveButton userId={u.id} />
                 </div>
               ))}
-              {(!recentOwners || recentOwners.length === 0) && <p className="text-sm text-slate-400">No owners found.</p>}
+              {(!unapprovedUsers || unapprovedUsers.length === 0) && <p className="text-sm text-slate-400">All users have been approved.</p>}
             </div>
           </CardContent>
         </Card>
