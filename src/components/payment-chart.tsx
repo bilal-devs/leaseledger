@@ -35,7 +35,7 @@ export function PaymentChart({ data, title, description }: { data: PaymentData[]
             <Tooltip 
               cursor={{ fill: '#f8fafc' }}
               contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-              formatter={(value: number) => [`$${value}`, 'Paid']}
+              formatter={(value: any) => [`$${value}`, 'Paid']}
             />
             <Bar 
               dataKey="amount" 

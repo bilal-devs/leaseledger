@@ -81,11 +81,13 @@ export function SubmitRentDialog({ leaseId, userId, amount }: { leaseId: string,
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="w-full bg-emerald-500 hover:bg-emerald-600 font-medium text-white shadow-md transition-all hover:shadow-lg">
-          <UploadCloud className="mr-2 h-5 w-5" /> Submit Rent
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button className="w-full bg-emerald-500 hover:bg-emerald-600 font-medium text-white shadow-md transition-all hover:shadow-lg">
+            <UploadCloud className="mr-2 h-5 w-5" /> Submit Rent
+          </Button>
+        }
+      />
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Submit Rent Payment</DialogTitle>
